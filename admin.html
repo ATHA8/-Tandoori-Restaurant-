@@ -1,0 +1,213 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Tandoori Restaurant</title>
+<h2>Total Orders: <span id="totalOrders"></span></h2>
+<h2>Total Sales: ₹<span id="totalSales"></span></h2>
+
+<div id="adminOrders"></div>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+body{
+    background:#0f0f0f;
+    color:white;
+}
+
+.dashboard{
+    padding:100px 6% 40px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:40px;
+}
+
+.card{
+    background:#1c1c1c;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+.card h2{
+    font-size:30px;
+    color:#d4af37;
+}
+
+.card p{
+    color:#aaa;
+}
+
+.section-title{
+    margin:20px 0;
+    color:#d4af37;
+}
+
+.table-box{
+    background:#1c1c1c;
+    padding:20px;
+    border-radius:15px;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:600px;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #333;
+    text-align:left;
+}
+
+th{
+    color:#d4af37;
+}
+
+.status{
+    padding:5px 10px;
+    border-radius:10px;
+    font-size:12px;
+}
+
+.pending{background:#ff9800;}
+.confirmed{background:#28a745;}
+.cancelled{background:#dc3545;}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<h1 style="color:#d4af37;">Admin Dashboard</h1>
+
+<!-- ANALYTICS CARDS -->
+<div class="cards">
+
+<div class="card">
+<h2 id="totalReservations">0</h2>
+<p>Total Reservations</p>
+</div>
+
+<div class="card">
+<h2 id="totalCustomers">0</h2>
+<p>Total Customers</p>
+</div>
+
+<div class="card">
+<h2 id="totalSales">₹0</h2>
+<p>Total Sales</p>
+</div>
+
+<div class="card">
+<h2 id="todayOrders">0</h2>
+<p>Today's Orders</p>
+</div>
+
+</div>
+
+<!-- RESERVATIONS TABLE -->
+<h2 class="section-title">Recent Reservations</h2>
+
+<div class="table-box">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Phone</th>
+<th>Date</th>
+<th>Time</th>
+<th>Guests</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="reservationTable">
+<!-- JS will fill data -->
+</tbody>
+
+</table>
+</div>
+
+<!-- SALES SECTION -->
+<h2 class="section-title">Sales Overview</h2>
+
+<div class="table-box">
+<p>Total Revenue Generated:</p>
+<h2 id="salesAmount">₹0</h2>
+</div>
+
+</div>
+
+<script>
+// ==========================
+// LOAD DATA FROM LOCALSTORAGE
+// ==========================
+
+function loadDashboard(){
+
+let reservations = JSON.parse(localStorage.getItem("reservations")) || [];
+let customers = JSON.parse(localStorage.getItem("customers")) || [];
+let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+// TOTAL RESERVATIONS
+document.getElementById("totalReservations").innerText = reservations.length;
+
+// CUSTOMERS
+document.getElementById("totalCustomers").innerText = customers.length;
+
+// SALES
+let totalSales = 0;
+sales.forEach(s => totalSales += Number(s.amount));
+document.getElementById("totalSales").innerText = "₹" + totalSales;
+
+// TODAY ORDERS
+let today = new Date().toLocaleDateString();
+let todayOrders = reservations.filter(r => r.createdAt.includes(today));
+document.getElementById("todayOrders").innerText = todayOrders.length;
+
+// SALES BOX
+document.getElementById("salesAmount").innerText = "₹" + totalSales;
+
+// RESERVATION TABLE
+let table = document.getElementById("reservationTable");
+table.innerHTML = "";
+
+reservations.reverse().forEach(r => {
+
+table.innerHTML += `
+<tr>
+<td>${r.name}</td>
+<td>${r.phone}</td>
+<td>${r.date}</td>
+<td>${r.time}</td>
+<td>${r.guests}</td>
+<td><span class="status pending">${r.status}</span></td>
+</tr>
+`;
+
+});
+
+}
+
+loadDashboard();
+
+// AUTO REFRESH EVERY 10 SEC
+setInterval(loadDashboard, 10000);
+
+</script>
+
+</body>
+</html>
+```
